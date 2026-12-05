@@ -1,93 +1,62 @@
-
-<div class="copies-page">
-
-  <div class="page-header">
+<main class="management-page copies-page">
+  <header class="page-header">
     <div>
-      <h1>Book Copies</h1>
-      <p>Manage physical copies and track their availability</p>
+      <span class="eyebrow">THE READING ROOM [G INVENTORY</span>
+      <h1>Book <em>copies.</em></h1>
+      <p>Manage physical copies, shelf locations and availability.</p>
     </div>
+    <button class="primary-button" (click)="resetForm(); showForm = true">+ Add New Copy</button>
+  </header>
 
-    <button class="add-button" (click)="resetForm(); showForm = true">
-      + Add New Copy
-    </button>
-  </div>
-
-  <!-- Add/Edit Copy Form -->
-  <div class="copy-form" *ngIf="showForm">
-
-    <h2>{{ isEditing ? 'Edit Book Copy' : 'Add a New Copy' }}</h2>
-
+  <section class="form-panel" *ngIf="showForm">
+    <span class="eyebrow">INVENTORY MANAGEMENT</span>
+    <h2>{{ isEditing ? 'Edit book copy' : 'Add a new copy' }}</h2>
     <div class="form-grid">
       <input [(ngModel)]="newCopy.copyId" placeholder="Copy ID (e.g. CP007)">
       <input [(ngModel)]="newCopy.bookTitle" placeholder="Book Title">
       <input [(ngModel)]="newCopy.shelfLocation" placeholder="Shelf Location (e.g. A-01)">
-
       <select [(ngModel)]="newCopy.status">
         <option value="Available">Available</option>
         <option value="Borrowed">Borrowed</option>
         <option value="Reserved">Reserved</option>
       </select>
     </div>
-
     <div class="form-actions">
-      <button class="add-button"
-        (click)="isEditing ? updateCopy() : addCopy()">
+      <button class="primary-button" (click)="isEditing ? updateCopy() : addCopy()">
         {{ isEditing ? 'Update Copy' : 'Save Copy' }}
       </button>
-
-      <button class="cancel-button" (click)="resetForm()">
-        Cancel
-      </button>
+      <button class="secondary-button" (click)="resetForm()">Cancel</button>
     </div>
-  </div>
+  </section>
 
-  <!-- Search -->
-  <div class="search-box">
-    <input [(ngModel)]="searchText"
-      placeholder="Search by copy ID, book title, status or shelf...">
-  </div>
+  <section class="list-section">
+    <div class="list-toolbar">
+      <div>
+        <span class="eyebrow">PHYSICAL INVENTORY</span>
+        <h2>Copy records</h2>
+      </div>
+      <input class="search-input" [(ngModel)]="searchText" placeholder="  Search copy, title, status or shelf...">
+    </div>
 
-  <!-- Copies Table -->
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Copy ID</th>
-          <th>Book Title</th>
-          <th>Status</th>
-          <th>Shelf Location</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let copy of filteredCopies">
-          <td>{{ copy.copyId }}</td>
-          <td>{{ copy.bookTitle }}</td>
-          <td>
-            <span class="status" [ngClass]="copy.status.toLowerCase()">
-              {{ copy.status }}
-            </span>
-          </td>
-          <td>{{ copy.shelfLocation }}</td>
-          <td>
-            <button class="edit-button" (click)="editCopy(copy)">
-              Edit
-            </button>
-
-            <button class="delete-button" (click)="deleteCopy(copy.id)">
-              Delete
-            </button>
-          </td>
-        </tr>
-
-        <tr *ngIf="filteredCopies.length === 0">
-          <td colspan="5" class="empty-message">
-            No book copies found.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Copy ID</th><th>Book Title</th><th>Status</th><th>Shelf Location</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let copy of filteredCopies">
+            <td class="primary-cell">{{ copy.copyId }}</td>
+            <td>{{ copy.bookTitle }}</td>
+            <td><span class="status" [ngClass]="copy.status.toLowerCase()">{{ copy.status }}</span></td>
+            <td>{{ copy.shelfLocation }}</td>
+            <td class="actions">
+              <button class="edit-button" (click)="editCopy(copy)">Edit</button>
+              <button class="delete-button" (click)="deleteCopy(copy.id)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredCopies.length === 0">
+            <td colspan="5" class="empty-message">No book copies found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

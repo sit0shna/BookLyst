@@ -1,90 +1,119 @@
-
-<div class="books-page">
-
-  <div class="page-header">
+<div class="management-page">
+  <header class="page-header">
     <div>
-      <h1>Books Catalog</h1>
-      <p>Manage your library collection</p>
+      <span class="eyebrow">THE READING ROOM / COLLECTION</span>
+      <h1>Book Collection</h1>
+      <p>Explore, manage and organise the library's collection.</p>
     </div>
-
-    <button class="add-button"
-      (click)="resetForm(); showForm = true">
+    <button class="primary-button" (click)="resetForm(); showForm = true">
       + Add New Book
     </button>
-  </div>
+  </header>
 
-  <!-- Add/Edit Book Form -->
-  <div class="book-form" *ngIf="showForm">
+  @if (showForm) {
+    <section class="form-panel">
+      <h2>{{ isEditing ? 'Edit Book Details' : 'Add a New Book' }}</h2>
 
-    <h2>{{ isEditing ? 'Edit Book' : 'Add a New Book' }}</h2>
+      <div class="form-grid">
+        <input
+          type="text"
+          placeholder="Book title"
+          [(ngModel)]="newBook.title"
+        />
+        <input
+          type="text"
+          placeholder="Author"
+          [(ngModel)]="newBook.author"
+        />
+        <input
+          type="text"
+          placeholder="ISBN"
+          [(ngModel)]="newBook.isbn"
+        />
+        <input
+          type="text"
+          placeholder="Publisher"
+          [(ngModel)]="newBook.publisher"
+        />
+        <input
+          type="text"
+          placeholder="Category"
+          [(ngModel)]="newBook.category"
+        />
+        <input
+          type="number"
+          placeholder="Publication year"
+          [(ngModel)]="newBook.publicationYear"
+        />
+      </div>
 
-    <div class="form-grid">
-      <input [(ngModel)]="newBook.title" placeholder="Book Title">
-      <input [(ngModel)]="newBook.author" placeholder="Author">
-      <input [(ngModel)]="newBook.isbn" placeholder="ISBN">
-      <input [(ngModel)]="newBook.category" placeholder="Category">
+      <div class="form-actions">
+        <button
+          class="primary-button"
+          (click)="isEditing ? updateBook() : addBook()"
+        >
+          {{ isEditing ? 'Update Book' : 'Save Book' }}
+        </button>
+        <button class="secondary-button" (click)="resetForm()">Cancel</button>
+      </div>
+    </section>
+  }
+
+  <section class="list-section">
+    <div class="list-toolbar">
+      <div>
+        <h2>Library Catalogue</h2>
+        <p>{{ filteredBooks.length }} books in the collection</p>
+      </div>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search by title, author, ISBN or category..."
+        [(ngModel)]="searchText"
+      />
     </div>
 
-    <div class="form-actions">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>ISBN</th>
+            <th>Publisher</th>
+            <th>Category</th>
+            <th>Publication Year</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
 
-      <button class="add-button"
-        (click)="isEditing ? updateBook() : addBook()">
-        {{ isEditing ? 'Update Book' : 'Save Book' }}
-      </button>
-
-      <button class="cancel-button" (click)="resetForm()">
-        Cancel
-      </button>
-
+        <tbody>
+          @for (book of filteredBooks; track book.id) {
+            <tr>
+              <td class="book-title">{{ book.title }}</td>
+              <td>{{ book.author }}</td>
+              <td>{{ book.isbn }}</td>
+              <td>{{ book.publisher }}</td>
+              <td>{{ book.category }}</td>
+              <td>{{ book.publicationYear }}</td>
+              <td>
+                <div class="actions">
+                  <button class="edit-button" (click)="editBook(book)">Edit</button>
+                  <button class="delete-button" (click)="deleteBook(book.id!)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-message">
+                No books found. Add a new book or try another search.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-  </div>
-
-  <!-- Search -->
-  <div class="search-box">
-    <input [(ngModel)]="searchText"
-      placeholder="Search by title, author or ISBN...">
-  </div>
-
-  <!-- Books Table -->
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Author</th>
-          <th>ISBN</th>
-          <th>Category</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let book of filteredBooks">
-          <td>{{ book.title }}</td>
-          <td>{{ book.author }}</td>
-          <td>{{ book.isbn }}</td>
-          <td>{{ book.category }}</td>
-
-          <td>
-            <button class="edit-button"
-              (click)="editBook(book)">
-              Edit
-            </button>
-
-            <button class="delete-button"
-              (click)="deleteBook(book.id)">
-              Delete
-            </button>
-          </td>
-        </tr>
-
-        <tr *ngIf="filteredBooks.length === 0">
-          <td colspan="5" class="empty-message">
-            No books found.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
+  </section>
 </div>

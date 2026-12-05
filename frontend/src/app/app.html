@@ -1,45 +1,41 @@
+<div class="app-container" [class.home-layout]="isHomePage()">
 
-<div class="app-container">
+  @if (!isHomePage()) {
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">📚</span>
+        <h2>Book<span>Lyst</span></h2>
+      </div>
 
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="logo">
-      <span class="logo-icon">📚</span>
-      <h2>Libra<span>Sys</span></h2>
-    </div>
+      <p class="menu-label">MAIN MENU</p>
 
-    <p class="menu-label">MAIN MENU</p>
+      <nav>
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+          ▦ &nbsp; Dashboard
+        </a>
+        <a routerLink="/books" routerLinkActive="active" class="nav-item">
+          📖 &nbsp; Books
+        </a>
+        <a routerLink="/members" routerLinkActive="active" class="nav-item">
+          👥 &nbsp; Members
+        </a>
+        <a routerLink="/book-copies" routerLinkActive="active" class="nav-item">
+          📋 &nbsp; Book Copies
+        </a>
+        <a routerLink="/loans" routerLinkActive="active" class="nav-item">
+          🔄 &nbsp; Loans
+        </a>
+        <a routerLink="/reservations" routerLinkActive="active" class="nav-item">
+          🔖 &nbsp; Reservations
+        </a>
+      </nav>
 
-    <nav>
-      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-        ▦ &nbsp; Dashboard
-      </a>
+      <div class="sidebar-bottom">
+        <p>Library Management System</p>
+        <small>Version 1.0</small>
+      </div>
+    </aside>
+  }
 
-      <a routerLink="/books" routerLinkActive="active" class="nav-item">
-        📖 &nbsp; Books
-      </a>
-
-      <a routerLink="/members" routerLinkActive="active" class="nav-item">
-  👥 &nbsp; Members
-</a>
-      <a routerLink="/book-copies" routerLinkActive="active" class="nav-item">
-  📋 &nbsp; Book Copies
-</a>
-      <a routerLink="/loans" routerLinkActive="active" class="nav-item">
-  🔄 &nbsp; Loans
-</a>
-     <a routerLink="/reservations" routerLinkActive="active" class="nav-item">
-  🔖 &nbsp; Reservations
-</a> 
-    </nav>
-
-    <div class="sidebar-bottom">
-      <p>Library Management System</p>
-      <small>Version 1.0</small>
-    </div>
-  </aside>
-
-  <!-- Page content changes according to route -->
   <router-outlet></router-outlet>
-
 </div>

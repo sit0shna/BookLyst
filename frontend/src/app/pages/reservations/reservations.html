@@ -1,116 +1,65 @@
-
-<div class="reservations-page">
-
-  <div class="page-header">
+<main class="management-page reservations-page">
+  <header class="page-header">
     <div>
-      <h1>Reservations</h1>
-      <p>Manage book reservations and requests</p>
+      <span class="eyebrow">THE READING ROOM [G REQUESTS</span>
+      <h1>Reservations <em>desk.</em></h1>
+      <p>Manage reader requests and keep the next great read within reach.</p>
     </div>
+    <button class="primary-button" (click)="openNewForm()">+ New Reservation</button>
+  </header>
 
-    <button class="add-button" (click)="resetForm(); showForm = true">
-      + New Reservation
-    </button>
-  </div>
+  <p *ngIf="loading" class="info-message">Loading reservations...</p>
+  <p *ngIf="errorMessage" class="error-message">{{ errorMessage }}</p>
 
-  <!-- Add/Edit Reservation Form -->
-  <div class="reservation-form" *ngIf="showForm">
-
-    <h2>{{ isEditing ? 'Edit Reservation' : 'Create Reservation' }}</h2>
-
+  <section class="form-panel" *ngIf="showForm">
+    <span class="eyebrow">READER REQUESTS</span>
+    <h2>{{ isEditing ? 'Edit reservation' : 'Create a reservation' }}</h2>
     <div class="form-grid">
-
       <select [(ngModel)]="newReservation.memberName">
         <option value="">Select Member</option>
-        <option *ngFor="let member of members" [value]="member">
-          {{ member }}
-        </option>
+        <option *ngFor="let member of members" [value]="member.name">{{ member.name }}</option>
       </select>
-
-      <input [(ngModel)]="newReservation.bookTitle"
-        placeholder="Book Title">
-
-      <input type="date"
-        [(ngModel)]="newReservation.reservationDate">
-
+      <input type="text" [(ngModel)]="newReservation.bookTitle" placeholder="Book Title">
+      <input type="date" [(ngModel)]="newReservation.reservationDate">
     </div>
-
     <div class="form-actions">
-      <button class="add-button"
-        (click)="isEditing ? updateReservation() : addReservation()">
-        {{ isEditing ? 'Update Reservation' : 'Save Reservation' }}
+      <button class="primary-button" [disabled]="saving" (click)="isEditing ? updateReservation() : addReservation()">
+        {{ saving ? 'Saving...' : (isEditing ? 'Update Reservation' : 'Save Reservation') }}
       </button>
-
-      <button class="cancel-button" (click)="resetForm()">
-        Cancel
-      </button>
+      <button class="secondary-button" [disabled]="saving" (click)="resetForm()">Cancel</button>
     </div>
-  </div>
+  </section>
 
-  <!-- Search -->
-  <div class="search-box">
-    <input [(ngModel)]="searchText"
-      placeholder="Search by member, book or status...">
-  </div>
+  <section class="list-section">
+    <div class="list-toolbar">
+      <div>
+        <span class="eyebrow">RESERVATION RECORDS</span>
+        <h2>Reader requests</h2>
+      </div>
+      <input class="search-input" type="text" [(ngModel)]="searchText" placeholder="  Search member, book or status...">
+    </div>
 
-  <!-- Reservations Table -->
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Member</th>
-          <th>Book Title</th>
-          <th>Reservation Date</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let reservation of filteredReservations">
-          <td>{{ reservation.memberName }}</td>
-          <td>{{ reservation.bookTitle }}</td>
-          <td>{{ reservation.reservationDate }}</td>
-
-          <td>
-            <span class="status"
-              [ngClass]="reservation.status.toLowerCase()">
-              {{ reservation.status }}
-            </span>
-          </td>
-
-          <td class="actions">
-            <button class="edit-button"
-              *ngIf="reservation.status === 'Pending'"
-              (click)="editReservation(reservation)">
-              Edit
-            </button>
-
-            <button class="fulfill-button"
-              *ngIf="reservation.status === 'Pending'"
-              (click)="fulfillReservation(reservation)">
-              Fulfill
-            </button>
-
-            <button class="cancel-reservation-button"
-              *ngIf="reservation.status === 'Pending'"
-              (click)="cancelReservation(reservation)">
-              Cancel
-            </button>
-
-            <button class="delete-button"
-              (click)="deleteReservation(reservation.id)">
-              Delete
-            </button>
-          </td>
-        </tr>
-
-        <tr *ngIf="filteredReservations.length === 0">
-          <td colspan="5" class="empty-message">
-            No reservations found.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Member</th><th>Book Title</th><th>Reservation Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let reservation of filteredReservations">
+            <td class="primary-cell">{{ reservation.memberName }}</td>
+            <td>{{ reservation.bookTitle }}</td>
+            <td>{{ reservation.reservationDate }}</td>
+            <td><span class="status" [ngClass]="reservation.status.toLowerCase()">{{ reservation.status }}</span></td>
+            <td class="actions">
+              <button class="edit-button" *ngIf="reservation.status === 'Pending'" (click)="editReservation(reservation)">Edit</button>
+              <button class="return-button" *ngIf="reservation.status === 'Pending'" (click)="fulfillReservation(reservation)">Fulfill</button>
+              <button class="cancel-action-button" *ngIf="reservation.status === 'Pending'" (click)="cancelReservation(reservation)">Cancel</button>
+              <button class="delete-button" (click)="deleteReservation(reservation.id)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && filteredReservations.length === 0">
+            <td colspan="5" class="empty-message">No reservations found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

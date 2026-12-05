@@ -1,83 +1,58 @@
-
-<div class="members-page">
-
-  <div class="page-header">
+<main class="management-page members-page">
+  <header class="page-header">
     <div>
-      <h1>Library Members</h1>
-      <p>Manage registered library members</p>
+      <span class="eyebrow">THE READING ROOM [G COMMUNITY</span>
+      <h1>Library <em>members.</em></h1>
+      <p>Get to know the readers who make this library a community.</p>
     </div>
+    <button class="primary-button" (click)="resetForm(); showForm = true">+ Add New Member</button>
+  </header>
 
-    <button class="add-button" (click)="resetForm(); showForm = true">
-      + Add New Member
-    </button>
-  </div>
-
-  <!-- Add/Edit Member Form -->
-  <div class="member-form" *ngIf="showForm">
-
-    <h2>{{ isEditing ? 'Edit Member' : 'Add a New Member' }}</h2>
-
+  <section class="form-panel" *ngIf="showForm">
+    <span class="eyebrow">MEMBER MANAGEMENT</span>
+    <h2>{{ isEditing ? 'Edit member details' : 'Register a new member' }}</h2>
     <div class="form-grid">
       <input [(ngModel)]="newMember.name" placeholder="Full Name">
       <input [(ngModel)]="newMember.email" placeholder="Email Address">
       <input [(ngModel)]="newMember.phone" placeholder="Phone Number">
       <input [(ngModel)]="newMember.membershipId" placeholder="Membership ID">
     </div>
-
     <div class="form-actions">
-      <button class="add-button"
-        (click)="isEditing ? updateMember() : addMember()">
+      <button class="primary-button" (click)="isEditing ? updateMember() : addMember()">
         {{ isEditing ? 'Update Member' : 'Save Member' }}
       </button>
-
-      <button class="cancel-button" (click)="resetForm()">
-        Cancel
-      </button>
+      <button class="secondary-button" (click)="resetForm()">Cancel</button>
     </div>
-  </div>
+  </section>
 
-  <!-- Search -->
-  <div class="search-box">
-    <input [(ngModel)]="searchText"
-      placeholder="Search by name, email or membership ID...">
-  </div>
+  <section class="list-section">
+    <div class="list-toolbar">
+      <div>
+        <span class="eyebrow">OUR READERS</span>
+        <h2>Member directory</h2>
+      </div>
+      <input class="search-input" [(ngModel)]="searchText" placeholder="  Search name, email or membership ID...">
+    </div>
 
-  <!-- Members Table -->
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th>Membership ID</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let member of filteredMembers">
-          <td>{{ member.name }}</td>
-          <td>{{ member.email }}</td>
-          <td>{{ member.phone }}</td>
-          <td>{{ member.membershipId }}</td>
-
-          <td>
-            <button class="edit-button" (click)="editMember(member)">
-              Edit
-            </button>
-
-            <button class="delete-button" (click)="deleteMember(member.id)">
-              Delete
-            </button>
-          </td>
-        </tr>
-
-        <tr *ngIf="filteredMembers.length === 0">
-          <td colspan="5" class="empty-message">No members found.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Membership ID</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let member of filteredMembers">
+            <td class="primary-cell">{{ member.name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.phone }}</td>
+            <td><span class="category-tag">{{ member.membershipId }}</span></td>
+            <td class="actions">
+              <button class="edit-button" (click)="editMember(member)">Edit</button>
+              <button class="delete-button" (click)="deleteMember(member.id)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredMembers.length === 0">
+            <td colspan="5" class="empty-message">No members found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

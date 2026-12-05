@@ -21,7 +21,7 @@ body {
 /* SIDEBAR */
 .sidebar {
   width: 245px;
-  background: #17243b;
+  background: #183d2d;
   color: white;
   padding: 28px 18px;
   display: flex;
@@ -75,12 +75,12 @@ nav {
 }
 
 .nav-item:hover {
-  background: #253650;
+  background: #24563f;
   color: white;
 }
 
 .nav-item.active {
-  background: #3478ed;
+  background: #668b70;
   color: white;
   font-weight: 600;
 }
@@ -137,7 +137,7 @@ nav {
   width: 38px;
   height: 38px;
   background: #e0eaff;
-  color: #3478ed;
+  color: #668b70;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -241,7 +241,7 @@ nav {
 }
 
 .action-card:hover {
-  border-color: #3478ed;
+  border-color: #668b70;
   background: #f8fbff;
   transform: translateY(-2px);
 }
@@ -253,7 +253,7 @@ nav {
   place-items: center;
   border-radius: 9px;
   background: #edf3ff;
-  color: #3478ed;
+  color: #668b70;
   font-size: 20px;
   flex-shrink: 0;
 }
@@ -310,7 +310,7 @@ nav {
 
 .issued {
   background: #e8f0ff;
-  color: #3478ed;
+  color: #668b70;
 }
 
 .returned {
@@ -373,4 +373,17 @@ nav {
     grid-template-columns: 1fr 1fr;
     font-size: 11px;
   }
+}
+
+/* Standalone public homepage layout */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-container.home-layout {
+  display: block;
+  min-height: 100vh;
+  width: 100%;
+  background: #f5f0e4;
 }

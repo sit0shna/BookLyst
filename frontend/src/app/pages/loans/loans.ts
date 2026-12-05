@@ -1,17 +1,11 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
-interface Loan {
-  id: number;
-  memberName: string;
-  copyId: string;
-  bookTitle: string;
-  borrowDate: string;
-  dueDate: string;
-  status: 'Active' | 'Returned';
-}
+import { Loan, LoanService } from '../../services/loan.service';
+import { Member, MemberService } from '../../services/member.service';
+import { BookCopy, BookCopyService } from '../../services/book-copy.service';
 
 @Component({
   selector: 'app-loans',
@@ -20,25 +14,18 @@ interface Loan {
   templateUrl: './loans.html',
   styleUrl: './loans.css'
 })
-export class Loans {
-
+export class Loans implements OnInit {
   showForm = false;
   searchText = '';
   isEditing = false;
   editingLoanId: number | null = null;
+  loading = false;
+  errorMessage = '';
+  returnMode = false;
 
-  members = [
-    'Rahul Sharma',
-    'Ananya Rao',
-    'Arjun Nair',
-    'Priya Shetty'
-  ];
-
-  availableCopies = [
-    { copyId: 'CP001', bookTitle: 'Clean Code' },
-    { copyId: 'CP003', bookTitle: 'Atomic Habits' },
-    { copyId: 'CP005', bookTitle: 'Python Crash Course' }
-  ];
+  members: Member[] = [];
+  bookCopies: BookCopy[] = [];
+  loans: Loan[] = [];
 
   newLoan = {
     memberName: '',
@@ -48,143 +35,113 @@ export class Loans {
     dueDate: ''
   };
 
-  loans: Loan[] = [
-    {
-      id: 1,
-      memberName: 'Rahul Sharma',
-      copyId: 'CP002',
-      bookTitle: 'Clean Code',
-      borrowDate: '2026-11-20',
-      dueDate: '2026-12-04',
-      status: 'Active'
-    },
-    {
-      id: 2,
-      memberName: 'Ananya Rao',
-      copyId: 'CP006',
-      bookTitle: 'The Alchemist',
-      borrowDate: '2026-11-18',
-      dueDate: '2026-12-02',
-      status: 'Active'
-    },
-    {
-      id: 3,
-      memberName: 'Arjun Nair',
-      copyId: 'CP004',
-      bookTitle: 'Atomic Habits',
-      borrowDate: '2026-11-10',
-      dueDate: '2026-11-24',
-      status: 'Returned'
+  constructor(
+    private loanService: LoanService,
+    private memberService: MemberService,
+    private bookCopyService: BookCopyService,
+    private route: ActivatedRoute
+  ) {}
+
+  ngOnInit(): void {
+    const action = this.route.snapshot.queryParamMap.get('action');
+
+    if (action === 'issue') {
+      this.showForm = true;
     }
-  ];
+
+    if (action === 'return') {
+      this.returnMode = true;
+    }
+
+    this.loadData();
+  }
+
+  get availableCopies(): BookCopy[] {
+    return this.bookCopies.filter(copy =>
+      copy.status === 'Available' ||
+      (this.isEditing && copy.copyId === this.newLoan.copyId)
+    );
+  }
 
   get filteredLoans(): Loan[] {
     const search = this.searchText.toLowerCase().trim();
 
-    return this.loans.filter(loan =>
-      loan.memberName.toLowerCase().includes(search) ||
-      loan.bookTitle.toLowerCase().includes(search) ||
-      loan.copyId.toLowerCase().includes(search) ||
-      loan.status.toLowerCase().includes(search)
-    );
+    return this.loans.filter(loan => {
+      const matchesSearch =
+        loan.memberName.toLowerCase().includes(search) ||
+        loan.bookTitle.toLowerCase().includes(search) ||
+        loan.copyId.toLowerCase().includes(search) ||
+        this.getLoanStatus(loan).toLowerCase().includes(search);
+
+      const matchesReturnMode =
+        !this.returnMode || loan.status === 'Active';
+
+      return matchesSearch && matchesReturnMode;
+    });
+  }
+
+  loadData(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    let completed = 0;
+    const finish = () => {
+      completed++;
+      if (completed === 3) this.loading = false;
+    };
+
+    this.loanService.getLoans().subscribe({
+      next: data => { this.loans = data; finish(); },
+      error: error => {
+        console.error(error);
+        this.errorMessage = 'Could not load loans.';
+        finish();
+      }
+    });
+
+    this.memberService.getMembers().subscribe({
+      next: data => { this.members = data; finish(); },
+      error: error => {
+        console.error(error);
+        this.errorMessage = 'Could not load members.';
+        finish();
+      }
+    });
+
+    this.bookCopyService.getCopies().subscribe({
+      next: data => { this.bookCopies = data; finish(); },
+      error: error => {
+        console.error(error);
+        this.errorMessage = 'Could not load book copies.';
+        finish();
+      }
+    });
   }
 
   getLoanStatus(loan: Loan): string {
     if (loan.status === 'Returned') return 'Returned';
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date();
+    const localToday = new Date(
+      today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split('T')[0];
 
-    if (loan.dueDate < today) return 'Overdue';
-
-    return 'Active';
+    return loan.dueDate < localToday ? 'Overdue' : 'Active';
   }
 
-  onCopySelected() {
-    const selected = this.availableCopies.find(
+  onCopySelected(): void {
+    const selected = this.bookCopies.find(
       copy => copy.copyId === this.newLoan.copyId
     );
 
-    if (selected) {
-      this.newLoan.bookTitle = selected.bookTitle;
-    }
-  }
-
-  addLoan() {
-    if (!this.validateLoan()) return;
-
-    const loan: Loan = {
-      id: Date.now(),
-      memberName: this.newLoan.memberName,
-      copyId: this.newLoan.copyId,
-      bookTitle: this.newLoan.bookTitle,
-      borrowDate: this.newLoan.borrowDate,
-      dueDate: this.newLoan.dueDate,
-      status: 'Active'
-    };
-
-    this.loans.unshift(loan);
-
-    this.availableCopies = this.availableCopies.filter(
-      copy => copy.copyId !== loan.copyId
-    );
-
-    this.resetForm();
-  }
-
-  editLoan(loan: Loan) {
-    if (loan.status === 'Returned') {
-      alert('Returned loans cannot be edited.');
-      return;
-    }
-
-    this.isEditing = true;
-    this.editingLoanId = loan.id;
-
-    this.newLoan = {
-      memberName: loan.memberName,
-      copyId: loan.copyId,
-      bookTitle: loan.bookTitle,
-      borrowDate: loan.borrowDate,
-      dueDate: loan.dueDate
-    };
-
-    this.showForm = true;
-  }
-
-  updateLoan() {
-    if (!this.validateLoan() || this.editingLoanId === null) return;
-
-    this.loans = this.loans.map(loan =>
-      loan.id === this.editingLoanId
-        ? {
-            ...loan,
-            memberName: this.newLoan.memberName,
-            copyId: this.newLoan.copyId,
-            bookTitle: this.newLoan.bookTitle,
-            borrowDate: this.newLoan.borrowDate,
-            dueDate: this.newLoan.dueDate
-          }
-        : loan
-    );
-
-    this.resetForm();
-  }
-
-  returnLoan(loan: Loan) {
-    if (loan.status === 'Returned') return;
-
-    loan.status = 'Returned';
-
-    this.availableCopies.push({
-      copyId: loan.copyId,
-      bookTitle: loan.bookTitle
-    });
+    this.newLoan.bookTitle = selected?.bookTitle ?? '';
   }
 
   validateLoan(): boolean {
     if (
       !this.newLoan.memberName ||
       !this.newLoan.copyId ||
+      !this.newLoan.bookTitle ||
       !this.newLoan.borrowDate ||
       !this.newLoan.dueDate
     ) {
@@ -200,7 +157,89 @@ export class Loans {
     return true;
   }
 
-  resetForm() {
+  addLoan(): void {
+    if (!this.validateLoan()) return;
+
+    const loan: Loan = {
+      ...this.newLoan,
+      status: 'Active'
+    };
+
+    this.loanService.addLoan(loan).subscribe({
+      next: () => {
+        this.resetForm();
+        this.loadData();
+      },
+      error: error => {
+        console.error(error);
+        alert(error.error?.message || 'Could not issue this book. Check copy availability.');
+      }
+    });
+  }
+
+  editLoan(loan: Loan): void {
+    if (loan.status === 'Returned' || loan.id === undefined) return;
+
+    this.isEditing = true;
+    this.editingLoanId = loan.id;
+    this.newLoan = {
+      memberName: loan.memberName,
+      copyId: loan.copyId,
+      bookTitle: loan.bookTitle,
+      borrowDate: loan.borrowDate,
+      dueDate: loan.dueDate
+    };
+
+    this.showForm = true;
+  }
+
+  updateLoan(): void {
+    if (!this.validateLoan() || this.editingLoanId === null) return;
+
+    const loan: Loan = {
+      ...this.newLoan,
+      status: 'Active'
+    };
+
+    this.loanService.updateLoan(this.editingLoanId, loan).subscribe({
+      next: () => {
+        this.resetForm();
+        this.loadData();
+      },
+      error: error => {
+        console.error(error);
+        alert(error.error?.message || 'Could not update this loan.');
+      }
+    });
+  }
+
+  returnLoan(loan: Loan): void {
+    if (loan.id === undefined || loan.status === 'Returned') return;
+    if (!confirm('Mark this book as returned?')) return;
+
+    this.loanService.returnLoan(loan.id).subscribe({
+      next: () => this.loadData(),
+      error: error => {
+        console.error(error);
+        alert(error.error?.message || 'Could not return this book.');
+      }
+    });
+  }
+
+  deleteLoan(id: number | undefined): void {
+    if (id === undefined) return;
+    if (!confirm('Are you sure you want to delete this loan?')) return;
+
+    this.loanService.deleteLoan(id).subscribe({
+      next: () => this.loadData(),
+      error: error => {
+        console.error(error);
+        alert(error.error?.message || 'Could not delete this loan.');
+      }
+    });
+  }
+
+  resetForm(): void {
     this.newLoan = {
       memberName: '',
       copyId: '',
@@ -212,18 +251,5 @@ export class Loans {
     this.isEditing = false;
     this.editingLoanId = null;
     this.showForm = false;
-  }
-
-  deleteLoan(id: number) {
-    const loan = this.loans.find(item => item.id === id);
-
-    if (loan && loan.status === 'Active') {
-      this.availableCopies.push({
-        copyId: loan.copyId,
-        bookTitle: loan.bookTitle
-      });
-    }
-
-    this.loans = this.loans.filter(item => item.id !== id);
   }
 }

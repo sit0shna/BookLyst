@@ -1,117 +1,138 @@
+<main class="dashboard-page">
 
-<main class="main-content">
-
-  <header class="topbar">
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome to your Library Management System</p>
+  <header class="dashboard-header">
+    <div class="page-heading">
+      <span class="eyebrow">THE READING ROOM · ADMINISTRATION</span>
+      <h1>Your library, <em>at a glance.</em></h1>
+      <p>Welcome back. Here's what's happening in your library today.</p>
     </div>
+
     <div class="admin-profile">
       <span class="avatar">A</span>
-      <span>Administrator</span>
+      <div>
+        <strong>Administrator</strong>
+        <small>Library management</small>
+      </div>
     </div>
   </header>
 
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">LIBRARY OVERVIEW</span>
+      <h2>At a glance</h2>
+    </div>
+    <span class="overview-note">Your library's activity and records</span>
+  </div>
+
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
   <section class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon books-icon">📚</div>
-      <p>Total Books</p>
-      <h2>1,250</h2>
-      <small>Books in catalog</small>
-    </div>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Total books</span>
+        <span class="stat-icon">📚</span>
+      </div>
+      <h3>{{ totalBooks }}</h3>
+      <p>Titles in your catalog</p>
+    </article>
 
-    <div class="stat-card">
-      <div class="stat-icon members-icon">👥</div>
-      <p>Total Members</p>
-      <h2>320</h2>
-      <small>Registered members</small>
-    </div>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Book copies</span>
+        <span class="stat-icon">📖</span>
+      </div>
+      <h3>{{ totalCopies }}</h3>
+      <p>Physical copies available</p>
+    </article>
 
-    <div class="stat-card">
-      <div class="stat-icon loans-icon">🔄</div>
-      <p>Active Loans</p>
-      <h2>86</h2>
-      <small>Currently borrowed</small>
-    </div>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Members</span>
+        <span class="stat-icon">♧</span>
+      </div>
+      <h3>{{ totalMembers }}</h3>
+      <p>Registered readers</p>
+    </article>
 
-    <div class="stat-card">
-      <div class="stat-icon overdue-icon">⏰</div>
-      <p>Overdue Books</p>
-      <h2>12</h2>
-      <small>Require attention</small>
-    </div>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Active loans</span>
+        <span class="stat-icon">↗</span>
+      </div>
+      <h3>{{ activeLoans }}</h3>
+      <p>Books currently borrowed</p>
+    </article>
+
+    <article class="stat-card alert-card">
+      <div class="stat-top">
+        <span class="stat-label">Overdue books</span>
+        <span class="stat-icon">!</span>
+      </div>
+      <h3>{{ overdueBooks }}</h3>
+      <p>Require your attention</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Reservations</span>
+        <span class="stat-icon">⌑</span>
+      </div>
+      <h3>{{ pendingReservations }}</h3>
+      <p>Awaiting fulfillment</p>
+    </article>
   </section>
 
   <section class="quick-actions">
-    <h2>Quick Actions</h2>
+    <div class="section-heading action-heading">
+      <div>
+        <span class="eyebrow">MAKE SOMETHING HAPPEN</span>
+        <h2>Quick actions</h2>
+      </div>
+      <span class="overview-note">Common tasks, one click away</span>
+    </div>
 
     <div class="action-grid">
-      <button class="action-card">
-        <span>＋</span>
-        <div>
-          <strong>Add New Book</strong>
-          <small>Add a book to the catalog</small>
-        </div>
+      <button class="action-card" (click)="navigateTo('/books', { action: 'add' })">
+        <span class="action-icon">＋</span>
+        <span class="action-copy">
+          <strong>Add a new book</strong>
+          <small>Expand your collection</small>
+        </span>
+        <span class="action-arrow">↗</span>
       </button>
 
-      <button class="action-card">
-        <span>👤</span>
-        <div>
-          <strong>Register Member</strong>
-          <small>Create a new membership</small>
-        </div>
+      <button class="action-card" (click)="navigateTo('/members', { action: 'add' })">
+        <span class="action-icon">♧</span>
+        <span class="action-copy">
+          <strong>Register a member</strong>
+          <small>Welcome a new reader</small>
+        </span>
+        <span class="action-arrow">↗</span>
       </button>
 
-      <button class="action-card">
-        <span>↗</span>
-        <div>
-          <strong>Issue Book</strong>
-          <small>Assign a book to a member</small>
-        </div>
+      <button class="action-card" (click)="navigateTo('/loans', { action: 'issue' })">
+        <span class="action-icon">↗</span>
+        <span class="action-copy">
+          <strong>Issue a book</strong>
+          <small>Record a new loan</small>
+        </span>
+        <span class="action-arrow">↗</span>
       </button>
 
-      <button class="action-card">
-        <span>↩</span>
-        <div>
-          <strong>Return Book</strong>
-          <small>Process a book return</small>
-        </div>
+      <button class="action-card" (click)="navigateTo('/loans', { action: 'return' })">
+        <span class="action-icon">↩</span>
+        <span class="action-copy">
+          <strong>Return a book</strong>
+          <small>Update a book's loan</small>
+        </span>
+        <span class="action-arrow">↗</span>
       </button>
     </div>
   </section>
 
-  <section class="recent-section">
-    <h2>Recent Library Activity</h2>
-
-    <div class="activity-table">
-      <div class="table-header">
-        <span>Member</span>
-        <span>Book</span>
-        <span>Activity</span>
-        <span>Status</span>
-      </div>
-
-      <div class="table-row">
-        <span>Rahul Sharma</span>
-        <span>Clean Code</span>
-        <span>Book Issued</span>
-        <span class="status issued">Issued</span>
-      </div>
-
-      <div class="table-row">
-        <span>Ananya Rao</span>
-        <span>Atomic Habits</span>
-        <span>Book Returned</span>
-        <span class="status returned">Returned</span>
-      </div>
-
-      <div class="table-row">
-        <span>Vikram N</span>
-        <span>Python Crash Course</span>
-        <span>Book Issued</span>
-        <span class="status issued">Issued</span>
-      </div>
-    </div>
-  </section>
+  <footer class="dashboard-footer">
+    <span>THE READING ROOM</span>
+    <span>A little more knowledge, every day.</span>
+  </footer>
 
 </main>

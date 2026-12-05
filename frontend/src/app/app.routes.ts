@@ -1,7 +1,11 @@
-
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/home/home').then(m => m.Home)
+  },
   {
     path: 'dashboard',
     loadComponent: () =>
@@ -13,19 +17,19 @@ export const routes: Routes = [
       import('./pages/books/books').then(m => m.Books)
   },
   {
-  path: 'book-copies',
-  loadComponent: () =>
-    import('./pages/book-copies/book-copies').then(m => m.BookCopies)
+    path: 'book-copies',
+    loadComponent: () =>
+      import('./pages/book-copies/book-copies').then(m => m.BookCopies)
   },
   {
-  path: 'loans',
-  loadComponent: () =>
-    import('./pages/loans/loans').then(m => m.Loans)
+    path: 'loans',
+    loadComponent: () =>
+      import('./pages/loans/loans').then(m => m.Loans)
   },
   {
-  path: 'reservations',
-  loadComponent: () =>
-    import('./pages/reservations/reservations').then(m => m.Reservations)
+    path: 'reservations',
+    loadComponent: () =>
+      import('./pages/reservations/reservations').then(m => m.Reservations)
   },
   {
     path: 'members',
@@ -33,12 +37,7 @@ export const routes: Routes = [
       import('./members/members').then(m => m.Members)
   },
   {
-    path: '',
-    redirectTo: 'dashboard',
-    pathMatch: 'full'
-  },
-  {
     path: '**',
-    redirectTo: 'dashboard'
+    redirectTo: ''
   }
 ];
